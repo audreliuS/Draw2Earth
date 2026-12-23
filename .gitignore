@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.env*
+.DS_Store
+.tmp/
+node_modules/
+
+.openai/
+earth-cache/
+*.pem
+*.p12
+*.pfx
