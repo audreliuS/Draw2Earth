@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b18"><meta name="description" content="Haritada bir şeklin izini sür. Çizimini göller, adalar, yollar ve gerçek coğrafi sınırlarla karşılaştır.">
+<title>Draw2Earth · Çiz ve keşfet</title>
+<link rel="icon" href="brand.svg"><link rel="preload" href="manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="night.jpg" as="image"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><button class="brand" id="home"><img src="brand.svg" alt="">Draw<span>2</span>Earth</button>
+<nav><button id="help" data-icon="circle-help"><span data-en="How it works">Nasıl çalışır?</span></button>
+<button id="favorites" data-icon="bookmark"><span data-en="Saved">Favoriler</span></button>
+<i></i><button id="language" data-icon="languages">TR</button><button id="fullscreen" title="Tam ekran" data-title="Full screen" data-icon="maximize"></button></nav></header>
+<main>
+<aside id="left">
+<div id="editor">
+<h1><span data-en="Draw a shape.">Hayalindeki şekli çiz.</span><br><strong data-en="Find it on Earth.">Dünyada nerede olduğunu bul.</strong></h1>
+<div id="pad" class="glass">
+<div class="tools" id="tools"></div>
+<div class="sheet"><canvas id="drawing" width="600" height="340" aria-label="Çizim alanı"></canvas>
+<div class="exampleTag" id="exampleTag" data-en="Example · draw to replace">Örnek · Çizerek değiştir</div>
+<div class="placeholder" data-en="Draw here with a finger or mouse">Parmağınla veya fareyle buraya çiz</div>
+<button id="upload" data-icon="image-plus" title="Görselden şekil çıkar" data-title="Extract shape from image"></button>
+<input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp">
+</div>
+<div class="under">
+<button id="pen" data-icon="settings-2" title="Kalem ve düzeltme" data-title="Stroke settings"></button>
+<div class="pop glass" id="settings" hidden><label><span data-en="Stroke width">Kalem kalınlığı</span><input type="range" min="2" max="16" value="5" id="width"></label>
+<label><input type="checkbox" checked id="correct"><span data-en="Smooth strokes">Otomatik düzeltme</span></label></div>
+<i></i><button id="turn" title="Döndür" data-title="Rotate" data-icon="rotate-cw"></button><button id="smaller" title="Şekli küçült" data-title="Shrink shape" data-icon="zoom-out"></button><button id="larger" title="Şekli büyüt" data-title="Grow shape" data-icon="zoom-in"></button>
+<b></b><button id="undo" title="Geri al" data-title="Undo" data-icon="undo-2"></button><button id="redo" title="Yinele" data-title="Redo" data-icon="redo-2"></button><i></i><button id="clear" title="Temizle" data-title="Clear" data-icon="trash-2"></button>
+</div>
+</div>
+<div id="samples"><span data-en="Try a shape">Örnek şekiller</span><div id="exTools"></div></div>
+<div class="searchRow"><button class="select" data-icon="globe" id="area"><span id="areaLabel" data-en="Worldwide">Tüm dünya</span><svg class="ico"><use href="icons.svg#chevron-down"/></svg></button>
+<button id="filter" class="select" data-icon="sliders-horizontal"><span data-en="Filters">Filtreler</span><small id="activeFilters"></small></button></div>
+<button id="find" class="primary" data-icon="search"><span data-en="Find on Earth">Dünyada Bul</span></button>
+<div id="progress" aria-live="polite"></div>
+</div>
+<div id="results" hidden></div>
+</aside>
+<section id="stage">
+<div id="sky"></div>
+<div id="view">
+<div id="tiles"></div><canvas id="atlas" aria-label="Dünya haritası"></canvas>
+<div id="labels"></div>
+<div id="hint"><span data-icon="move" data-en="Drag to rotate">Döndürmek için sürükle</span></div>
+<div id="compare" hidden></div>
+<div id="useBounds" hidden><button class="primary" id="useView" data-icon="scan" data-en="Use this map area">Bu harita alanını seç</button></div>
+<div id="mapActions" class="glass">
+<button id="plus" data-icon="plus" title="Yakınlaştır" data-title="Zoom in"></button><button id="minus" data-icon="minus" title="Uzaklaştır" data-title="Zoom out"></button>
+<button id="recenter" data-icon="focus" title="Ortala" data-title="Recenter"></button>
+<button id="locate" data-icon="locate-fixed" title="Konumumu göster" data-title="Show my location"></button>
+</div>
+<div class="layers glass" id="layers"><button data-layer="globe" data-icon="earth"><span data-en="Globe">Küre</span></button><button data-layer="map" data-icon="map"><span data-en="Map">Harita</span></button><button data-layer="sat" data-icon="satellite"><span data-en="Satellite">Uydu</span></button></div>
+<div id="credit"></div>
+</div>
+<div id="detail" hidden></div>
+</section>
+</main>
+<footer><button id="coverage" data-icon="layers"><span id="counts">Coğrafi dizin yükleniyor…</span></button><span id="pos"></span></footer>
+<dialog id="modal"><div id="modalhead"><h2></h2><button id="close" data-icon="x" title="Kapat" data-title="Close"></button></div><div id="inside"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.mjs"></script></body></html>
