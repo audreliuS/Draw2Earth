@@ -1,0 +1,26 @@
+body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);-webkit-text-size-adjust:100%}
+#pwa-install{position:relative;color:var(--cyan);border:1px solid #37ebdc38;background:#36d7dd0c}
+#pwa-install::after{content:"";display:block;width:6px;height:6px;border-radius:50%;position:absolute;top:4px;right:4px;background:#d6aa58}
+#pwa-install[data-state=ready]::after{background:#4df0b9;box-shadow:0 0 7px #4df0b986}
+#pwa-install[data-state=failed]::after{background:#ff9361}
+#install-guide{max-width:410px;width:calc(100% - 32px);max-height:82dvh}
+#install-guide .install-top{display:flex;align-items:center;gap:13px;padding:20px;border-bottom:1px solid var(--line);background:#0a1528}
+#install-guide img{border-radius:12px}
+#install-guide h2{margin:0;font-size:1.1rem;line-height:1.35}
+#install-guide small{color:var(--cyan);font-weight:650}
+#install-guide .dismiss{margin-left:auto;font-size:25px;min-width:40px;height:40px;color:var(--muted)}
+#install-guide .guide-body{padding:20px}
+#install-guide .cache-note{margin:0;color:#ffc977;font-weight:650;font-size:.9rem}
+body:has(#pwa-install[data-state=ready]) .cache-note{color:#4df0b9!important}
+#install-guide ol{padding-left:21px;font-size:.94rem;line-height:1.55}
+#install-guide li{margin-block:10px;padding-left:4px}
+#install-guide li::marker{font-weight:800;color:var(--cyan)}
+#install-guide .guide-info,#install-guide .update-info{font-size:.88rem;line-height:1.55;color:#b8cade;margin:14px 0 0}
+#install-guide .update-info{color:var(--cyan)}
+#install-guide .install-action{margin-top:18px;width:100%;min-height:44px}
+#offline-flag{font-size:.74rem;color:#ffc977;padding-left:10px}
+@media (max-width:1110px){#pwa-install span{display:none}#pwa-install{width:40px}}
+@media (max-width:440px){nav button{min-width:34px;padding:0 5px}nav{gap:1px}#pwa-install{width:35px;height:37px}.brand img{margin-right:4px}}
+@media (max-width:360px){.brand{font-size:1.02rem}.brand img{width:26px}nav button{min-width:31px;padding:0 3px}}
+@media (pointer:coarse){select,input[type=number],input[type=text],input[type=search]{font-size:16px!important}#drawing,#atlas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+@media (display-mode:standalone){#fullscreen{display:none}}
