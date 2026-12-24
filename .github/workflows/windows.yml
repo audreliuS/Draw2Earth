@@ -1,0 +1,77 @@
+name: Publish Windows release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: windows-release
+
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm test
+      - run: npm run dist:win
+      - run: npm run verify:win
+      - name: Install on a disposable Windows runner and test the offline app
+        shell: pwsh
+        run: |
+          $setup = Get-Item release/Draw2Earth-Setup-*-x64.exe
+          $process = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "Installation failed with exit code $($process.ExitCode)" }
+          $shortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Draw2Earth.lnk'
+          if (!(Test-Path -LiteralPath $shortcut)) { throw 'Desktop shortcut missing' }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
+          if (!(Test-Path -LiteralPath $target) -or (Split-Path $target -Leaf) -ne 'Draw2Earth.exe') { throw 'Invalid shortcut target' }
+          $test = Start-Process -FilePath $target -ArgumentList '--smoke-test' -PassThru -Wait
+          if ($test.ExitCode -ne 0) { throw "Offline smoke test failed with exit code $($test.ExitCode)" }
+          Write-Output 'Installed app passed the offline index, license and Galešnjak search checks.'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: draw2earth-windows
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+          path: |
+            release/Draw2Earth-Setup-*-x64.exe
+            release/Draw2Earth-Setup-*-x64.exe.blockmap
+            release/latest.yml
+            release/SHA256SUMS.txt
+
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: draw2earth-windows
+      - name: Publish the tested installer and update metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS.txt
+          version=$(sed -n 's/^version: //p' latest.yml | tr -d '\r')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          setup="Draw2Earth-Setup-$version-x64.exe"
+          gh release create "v$version" --target "$GITHUB_SHA" \
+            --title "Draw2Earth $version · Windows x64" \
+            --notes "Windows 10/11 x64 · Kurulum için **$setup** dosyasını açın. Python gerekmez. Şekil arama çevrimdışı çalışır. Harita ayrıntıları ve navigasyon için internet gerekir. Kurulum paketi dijital olarak imzalanmadı. SHA-256 özetleri ektedir.
+
+          Download **$setup** to install. No Python required. Offline shape search, online map tiles and directions. Unsigned installer. See SHA256SUMS.txt and the README for verification." \
+            "$setup" "$setup.blockmap" latest.yml SHA256SUMS.txt
