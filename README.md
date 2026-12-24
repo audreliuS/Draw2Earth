@@ -1,10 +1,14 @@
 # Draw2Earth
 
+**[Windows x64 · İndir / Download](https://github.com/audreliuS/Draw2Earth/releases/latest)** · [Web kurulumu](#web-sürümü) · [Windows build](#windows-build)
+
+Open the **Draw2Earth-Setup-…-x64.exe** asset on the Releases page. The installer adds a desktop shortcut and includes Electron, the app and the geographic index. No Python or local server is required on Windows. The package is unsigned. Verify its SHA-256 against the release before installation.
+
 **Sketch a shape. Find places on Earth with a similar outline.**
 
-A Turkish and English browser app for matching sketches against 15,330 indexed features, with geometry overlays, an interactive globe and Google Maps directions. The search runs locally in a web worker. No API key is needed to run the included sample. This is a curated index with detailed coverage in Türkiye.
+A Turkish and English web and Windows app for matching sketches against 15,330 indexed features, with geometry overlays, an interactive globe and Google Maps directions. The search runs locally in a web worker. No API key is needed to run the included sample. This is a curated index with detailed coverage in Türkiye.
 
-**Quick start** — Run `python -m http.server 8000 --bind 127.0.0.1 --directory dist` from the repository root and open [localhost](http://127.0.0.1:8000/). Run `node --test tests/*.test.mjs database/load.test.mjs` with Node.js 22 or newer.
+**Web quick start** — Run `python -m http.server 8000 --bind 127.0.0.1 --directory dist` from the repository root and open [localhost](http://127.0.0.1:8000/). Run `node --test tests/*.test.mjs database/load.test.mjs` with Node.js 22 or newer.
 
 [MIT · Code](LICENSE) · [Data and asset notices](NOTICE.md) · [Geometry engine](engine.md) · [Optional PostGIS setup](database/README.md)
 
@@ -12,7 +16,34 @@ A Turkish and English browser app for matching sketches against 15,330 indexed f
 
 Bir şekil çizip coğrafi olarak benzeyen çizgileri bulmak için tarayıcı uygulaması. Türkçe ve İngilizce arayüz içerir. Uygulama kodu, çevrimdışı üretilen arama dizini ve coğrafi veri kesiti bu paketin içindedir. Çalıştırmak için gizli anahtara, bulut hesabına veya ücretli harita altyapısına ihtiyaç yoktur.
 
-## Hızlı kurulum
+## Windows 10 ve 11 · 64 bit
+
+1. [Sürümler](https://github.com/audreliuS/Draw2Earth/releases/latest) sayfasındaki **Assets** bölümünden adı `Draw2Earth-Setup-` ile başlayan ve `-x64.exe` ile biten dosyayı indirin.
+2. Kurulum dosyası dijital olarak imzalanmamıştır. SmartScreen uyarısı çıkabilir. İndirdiğiniz klasörde PowerShell ile `Get-FileHash .\Draw2Earth-Setup-*-x64.exe -Algorithm SHA256` çalıştırıp sonucu aynı sürümün `SHA256SUMS.txt` dosyasıyla karşılaştırın. Özet dosya bütünlüğünü kontrol eder. Yayıncı kimliğini doğrulamak için kaynağı ayrıca kontrol edin.
+3. EXE'yi çift tıklayın. Kurulumdan sonra uygulama kendi penceresinde açılır. Sonraki açılışlarda masaüstündeki veya Başlat menüsündeki Draw2Earth kısayolunu kullanın. Kaldırmak için Windows Ayarları içindeki Uygulamalar bölümüne gidin.
+
+Çizim, görselden şekil çıkarma, yerleşik küre ve 15.330 kayıtta arama çevrimdışı çalışır. Ayrıntılı harita karoları, Google Maps, rota servisi ve güncelleme kontrolü internet kullanır. Konum özelliği Windows izinlerine ve konum hizmetine bağlıdır. Paylaş düğmesi masaüstünde seçilen yerin Google Maps bağlantısını kullanır. Favoriler ve dil tercihi aynı bilgisayarda uygulamaya özgü profilde tutulur.
+
+Açılışta uygulama GitHub Releases üzerinden kararlı sürümleri kontrol eder. Bu sırada GitHub IP adresinizi görebilir. Çizim ve konum bu isteğe eklenmez. Yeni sürümü indirmek ve kurmak için ayrı onaylar alınır. Yeniden başlatma açık çizimi siler. Elle denetlemek için **Ctrl + Shift + U** kullanın. Güncelleme bilgileri ve dosya özeti aynı GitHub deposundan gelir. İnternet yoksa otomatik kontrol sessizce sona erer.
+
+## Windows build
+
+From a clean checkout on Windows x64 with Node.js 24 and npm, run the following commands in PowerShell.
+
+```powershell
+npm ci --ignore-scripts
+npx --no-install install-electron
+npm test
+npm run smoke
+npm run dist:win
+npm run verify:win
+```
+
+Use `npm start` for development. The Electron entry point is `desktop/main.cjs`. Its sandboxed renderer loads the bundled app via `d2e://app`. Desktop builds use the same `dist/` files as the web version. No HTTP listener is started. `npm run smoke` runs an offline search in a temporary session. The verifier checks the x64 binary, packaged files, legal notices, update source configuration and SHA-512. It writes `release/SHA256SUMS.txt`. Runtime notices are in `desktop/THIRD-PARTY.txt` and the Electron and Chromium license files distributed with the app.
+
+For a new stable version, update the version and lockfile together with `npm version patch --no-git-tag-version` and review any changes to third-party notices. Push the reviewed changes to main. Run **Publish Windows release** manually under GitHub Actions on main. The workflow builds on a Windows runner, installs the current-user package, follows the desktop shortcut target and runs the offline smoke test. A separate job publishes the tested EXE, blockmap, `latest.yml` and checksums with a new version tag. Forks must change the GitHub owner and repository in `package.json` before distributing builds, or their clients will query the original update feed.
+
+## Web sürümü
 
 ZIP dosyasını açın ve bu dosyanın bulunduğu klasörde Python 3 ile çalıştırın.
 

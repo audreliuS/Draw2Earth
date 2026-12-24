@@ -1,0 +1,75 @@
+{
+  "name": "draw2earth",
+  "productName": "Draw2Earth",
+  "description": "Find real places by sketching their outlines",
+  "author": "Draw2Earth contributors",
+  "license": "MIT",
+  "version": "1.0.0",
+  "private": true,
+  "repository": "github:audreliuS/Draw2Earth",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.mjs database/load.test.mjs desktop/*.test.cjs",
+    "smoke": "electron . --smoke-test",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "verify:win": "node desktop/verify.cjs"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "@electron/asar": "3.4.1",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "js-yaml": "4.3.3"
+  },
+  "build": {
+    "appId": "com.audrelius.draw2earth",
+    "directories": {
+      "output": "release"
+    },
+    "toolsets": {
+      "nsis": "1.2.1",
+      "wine": "1.0.1"
+    },
+    "asar": true,
+    "npmRebuild": false,
+    "files": [
+      "dist/**/*",
+      "desktop/main.cjs",
+      "desktop/policy.cjs",
+      "desktop/updates.cjs",
+      "desktop/icon.png",
+      "LICENSE",
+      "NOTICE.md"
+    ],
+    "extraResources": [
+      "LICENSE",
+      "NOTICE.md",
+      "desktop/THIRD-PARTY.txt"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "desktop/icon.ico",
+      "artifactName": "Draw2Earth-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Draw2Earth",
+      "runAfterFinish": true,
+      "differentialPackage": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "audreliuS",
+      "repo": "Draw2Earth",
+      "releaseType": "release"
+    }
+  }
+}

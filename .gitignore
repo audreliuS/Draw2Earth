@@ -11,3 +11,5 @@ earth-cache/
 *.pem
 *.p12
 *.pfx
+
+/release/
