@@ -1,12 +1,14 @@
 # Draw2Earth
 
-**[Windows x64 · İndir / Download](https://github.com/audreliuS/Draw2Earth/releases/latest)** · [Web kurulumu](#web-sürümü) · [Windows build](#windows-build)
+**[Draw2Earth · Web / iPhone / Android](https://audrelius.github.io/Draw2Earth/)** · **[Windows x64 · İndir / Download](https://github.com/audreliuS/Draw2Earth/releases/latest)** · [Web kurulumu](#web-sürümü) · [Windows build](#windows-build)
 
 Open the **Draw2Earth-Setup-…-x64.exe** asset on the Releases page. The installer adds a desktop shortcut and includes Electron, the app and the geographic index. No Python or local server is required on Windows. The package is unsigned. Verify its SHA-256 against the release before installation.
 
 **Sketch a shape. Find places on Earth with a similar outline.**
 
 A Turkish and English web and Windows app for matching sketches against 15,330 indexed features, with geometry overlays, an interactive globe and Google Maps directions. The search runs locally in a web worker. No API key is needed to run the included sample. This is a curated index with detailed coverage in Türkiye.
+
+**iPhone and iPad** — Open [Draw2Earth](https://audrelius.github.io/Draw2Earth/) in Safari, choose Share → Add to Home Screen, enable Open as Web App if shown and tap Add. Launch the icon once while online. A green dot on the download button confirms offline search is ready. Map tiles and directions require a connection.
 
 **Web quick start** — Run `python -m http.server 8000 --bind 127.0.0.1 --directory dist` from the repository root and open [localhost](http://127.0.0.1:8000/). Run `node --test tests/*.test.mjs database/load.test.mjs` with Node.js 22 or newer.
 
@@ -15,6 +17,12 @@ A Turkish and English web and Windows app for matching sketches against 15,330 i
 ## Türkçe
 
 Bir şekil çizip coğrafi olarak benzeyen çizgileri bulmak için tarayıcı uygulaması. Türkçe ve İngilizce arayüz içerir. Uygulama kodu, çevrimdışı üretilen arama dizini ve coğrafi veri kesiti bu paketin içindedir. Çalıştırmak için gizli anahtara, bulut hesabına veya ücretli harita altyapısına ihtiyaç yoktur.
+
+## Telefona kurulum
+
+1. [Draw2Earth’i açın](https://audrelius.github.io/Draw2Earth/). iPhone veya iPad’de Safari’nin **Paylaş → Ana Ekrana Ekle** seçeneğini kullanın. Görünüyorsa **Web Uygulaması Olarak Aç** seçeneğini açıp **Ekle** düğmesine dokunun. Android’de Chrome menüsündeki **Uygulamayı yükle** veya **Ana ekrana ekle** seçeneğini kullanın.
+2. İlk kez ana ekrandaki simgeyle internete bağlıyken açın. Üstteki indirme simgesinde yeşil nokta belirdiğinde çizim, küre ve 15.330 kayıt içinde arama çevrimdışı çalışır. Yaklaşık 24 MB depolama gerekir. Ayrıntılı harita ve yol tarifleri için internet gerekir.
+3. Tarayıcı verilerini temizlerseniz veya telefon yer açmak için verileri silerse tekrar internete bağlıyken açın. Yeni sürüm hazır olduğunda uygulamayı ve açık Draw2Earth sekmelerini kapatıp tekrar açın.
 
 ## Windows 10 ve 11 · 64 bit
 
@@ -42,6 +50,19 @@ npm run verify:win
 Use `npm start` for development. The Electron entry point is `desktop/main.cjs`. Its sandboxed renderer loads the bundled app via `d2e://app`. Desktop builds use the same `dist/` files as the web version. No HTTP listener is started. `npm run smoke` runs an offline search in a temporary session. The verifier checks the x64 binary, packaged files, legal notices, update source configuration and SHA-512. It writes `release/SHA256SUMS.txt`. Runtime notices are in `desktop/THIRD-PARTY.txt` and the Electron and Chromium license files distributed with the app.
 
 For a new stable version, update the version and lockfile together with `npm version patch --no-git-tag-version` and review any changes to third-party notices. Push the reviewed changes to main. Run **Publish Windows release** manually under GitHub Actions on main. The workflow builds on a Windows runner, installs the current-user package, follows the desktop shortcut target and runs the offline smoke test. A separate job publishes the tested EXE, blockmap, `latest.yml` and checksums with a new version tag. Forks must change the GitHub owner and repository in `package.json` before distributing builds, or their clients will query the original update feed.
+
+## PWA ve GitHub Pages
+
+`main` dalında web dosyaları değiştiğinde [GitHub Actions](https://github.com/audreliuS/Draw2Earth/actions/workflows/pages.yml) uygulama testlerini çalıştırır, PWA paketini üretir ve Chromium ile WebKit mobil testleri başarılı olursa GitHub Pages’e yayımlar. GitHub Pages ayarında kaynak olarak GitHub Actions seçilir. Windows paketleri ayrı yayımlanır.
+
+Yerelde Node.js 22 veya üstü ve Python 3 kullanın. Çıktı klasörü boş olmalıdır. Yeni bir klasör seçmek için örneğin `node pwa/build.mjs site-v2` çalıştırın.
+
+```bash
+node pwa/build.mjs
+python -m http.server 8000 --bind 127.0.0.1 --directory _site
+```
+
+[Yerel PWA](http://127.0.0.1:8000/) çevrimdışı önbelleği etkinleştirir. Kendi sunucunuzda HTTPS üzerinden yalnızca `_site` içeriğini sunun. Dosya içeriklerini değiştiren otomatik optimizasyonlar önbellek bütünlük kontrolünü engeller. Mobil testi yerelde çalıştırmak için boş bir geliştirme ortamında `npm install --no-save --ignore-scripts --package-lock=false playwright@1.58.2`, `npx playwright install chromium webkit` ve `node pwa/browser-test.cjs` komutlarını kullanın.
 
 ## Web sürümü
 
@@ -88,7 +109,7 @@ Tüm dünya seçeneği hazırlanmış dizinin tamamını tarar. Her sokak, bina,
 
 ## Yeniden üretme ve doğrulama
 
-Hazır dizini doğrudan kullanabilirsiniz. Kod testleri Node.js 22 ve üzeriyle çalışır. Uygulama için npm bağımlılığı yoktur.
+Hazır dizini doğrudan kullanabilirsiniz. Kod testleri Node.js 22 ve üzeriyle çalışır. Web sürümü çalışırken npm bağımlılığı gerekmez.
 
 ```bash
 node --test tests/*.test.mjs database/load.test.mjs

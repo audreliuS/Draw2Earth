@@ -13,3 +13,6 @@ earth-cache/
 *.pfx
 
 /release/
+
+/_site/
+/.pages-*/
