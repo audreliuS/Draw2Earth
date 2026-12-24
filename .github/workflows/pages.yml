@@ -1,0 +1,58 @@
+name: Publish Draw2Earth PWA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dist/**'
+      - 'pwa/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: draw2earth-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test the geographic index and desktop compatibility
+        run: npm test
+      - name: Build the Pages app
+        run: node pwa/build.mjs
+      - name: Check mobile drawing, installation and offline search
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --ignore-scripts --prefix "$RUNNER_TEMP/mobile" playwright@1.58.2
+          export NODE_PATH="$RUNNER_TEMP/mobile/node_modules"
+          "$RUNNER_TEMP/mobile/node_modules/.bin/playwright" install --with-deps --only-shell chromium webkit
+          node pwa/browser-test.cjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the verified app
+        id: deployment
+        uses: actions/deploy-pages@v4
