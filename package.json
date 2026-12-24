@@ -30,7 +30,6 @@
       "output": "release"
     },
     "toolsets": {
-      "nsis": "1.2.1",
       "wine": "1.0.1"
     },
     "asar": true,
