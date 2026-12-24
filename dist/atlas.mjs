@@ -10,19 +10,34 @@ function stars(){
  $('#sky').append(c)
 }
 const image=async url=>{let a=new Image();a.src=url;await a.decode();return a}
-function pixels(a){
- let c=document.createElement('canvas');c.width=a.width;c.height=a.height
- let g=c.getContext('2d');g.drawImage(a,0,0)
- return g.getImageData(0,0,c.width,c.height).data
+// Keep the full image for the satellite view but sample a smaller globe on phones.
+function pixels(a,w,h){
+ const c=document.createElement('canvas');c.width=w;c.height=h
+ const g=c.getContext('2d')
+ try{
+  g.drawImage(a,0,0,w,h)
+  return g.getImageData(0,0,w,h).data
+ }finally{c.width=c.height=1}
 }
 export function atlas({onPick,lang,icon}){
  const canvas=$('#atlas'),g=canvas.getContext('2d'),labels=$('#labels'),tiles=$('#tiles'),stage=$('#stage')
- let width,height,ratio,day,night,land,nightPixels,dayPixels,globeCache,cacheKey='',mapCache=new Map()
+ let width,height,ratio,day,texWidth,texHeight,land,nightPixels,dayPixels,globeCache,cacheKey='',mapCache=new Map()
  let lon=31,latitude=31,z=3,scale=1,layer='globe',compare='overlay',alpha=.88,selection=null,marks=[],timer,frame,loc=null
  const en=(a,b)=>lang()==='tr'?a:b
  const refresh=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=null;render()})}
  stars()
- Promise.all([image('night.jpg'),image('day.jpg')]).then(([n,d])=>{night=n;day=d;nightPixels=pixels(n);dayPixels=pixels(d);refresh()}).catch(()=>{refresh()})
+ window.addEventListener('offline',refresh)
+ window.addEventListener('online',()=>{
+  for(const [id,node] of mapCache)if(node.dataset.fail){node.remove();mapCache.delete(id)}
+  refresh()
+ })
+ Promise.all([image('night.jpg'),image('day.jpg')]).then(([n,d])=>{
+  day=d
+  texWidth=Math.min(n.width,matchMedia('(pointer:coarse)').matches||innerWidth<=900?2048:4096)
+  texHeight=Math.round(texWidth*n.height/n.width)
+  nightPixels=pixels(n,texWidth,texHeight);dayPixels=pixels(d,texWidth,texHeight)
+  refresh()
+ }).catch(()=>{refresh()})
  fetch('land.json').then(r=>r.json()).then(r=>{land=r.features;refresh()}).catch(()=>{})
  let pointers=new Map(),drag=null
  function globeRadius(){return Math.min(width*.425,(height-106)*.455)*scale}
@@ -34,7 +49,7 @@ export function atlas({onPick,lang,icon}){
   const n=Math.max(100,Math.round(Math.min(1470,2*r*(pointers.size?.5:ratio)))),key=[n,lon,latitude,!!day].join(',')
   const s=Math.sin(latitude*rad),c=Math.cos(latitude*rad)
   if(key!==cacheKey){
-   globeCache=document.createElement('canvas');globeCache.width=globeCache.height=n
+   globeCache??=document.createElement('canvas');if(globeCache.width!==n||globeCache.height!==n)globeCache.width=globeCache.height=n
    const ctx=globeCache.getContext('2d'),frame=ctx.createImageData(n,n),out=frame.data,N=nightPixels,D=dayPixels
    for(let j=0;j<n;j++){
     const b=1-(2*j+1)/n
@@ -43,9 +58,9 @@ export function atlas({onPick,lang,icon}){
      if(h<0)continue
      const f=Math.sqrt(h),idx=(j*n+i)*4
      let red=8,green=32,blue=66
-     if(N){
+     if(N&&D){
       const x=Math.atan2(a,f*c-b*s)/rad+lon,y=Math.asin(clamp(b*c+f*s,-1,1))/rad
-      let k=4*(Math.floor((x+540)/360*night.width)%night.width+clamp(Math.floor((90-y)/180*night.height),0,night.height-1)*night.width)
+      let k=4*(Math.floor((x+540)/360*texWidth)%texWidth+clamp(Math.floor((90-y)/180*texHeight),0,texHeight-1)*texWidth)
       const light=clamp(.29-a*.64+b*.67,0,1),city=Math.max(0,N[k]-15)*.6
       const v=(D[k]*.45+D[k+1]*.55)*(.15+light*.59)
       const water=clamp((D[k+2]-D[k])/48,0,1)
@@ -127,7 +142,7 @@ export function atlas({onPick,lang,icon}){
    const level=clamp(Math.round(z+.15),1,18),count=2**level,size=360*k/count
    const x=(lon+180)*k-w/2,y=(Y+180)*k-h/2
    let need=new Set()
-   for(let i=Math.floor(x/size);i<(x+w)/size;i++)for(let j=Math.max(0,Math.floor(y/size));j<Math.min(count,(y+h)/size);j++){
+   if(navigator.onLine!==false)for(let i=Math.floor(x/size);i<(x+w)/size;i++)for(let j=Math.max(0,Math.floor(y/size));j<Math.min(count,(y+h)/size);j++){
     const key=[level,i,j].join('/')
     need.add(key)
     let node=mapCache.get(key)
